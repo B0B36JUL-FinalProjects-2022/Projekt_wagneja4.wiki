@@ -1,50 +1,192 @@
 
-<a id='BBforILP'></a>
+<a id='Example.jl-Documentation'></a>
 
-<a id='BBforILP-1'></a>
+<a id='Example.jl-Documentation-1'></a>
 
-## BBforILP
+# Example.jl Documentation
+
+- [Example.jl Documentation](index.md#Example.jl-Documentation)
+    - [Package idea](index.md#Package-idea)
+    - [ULBound structs](index.md#ULBound-structs)
+    - [ULBound functions](index.md#ULBound-functions)
+    - [ULBound{<: Model} struct instance](index.md#ULBound{:-Model}-struct-instance)
+    - [Index](index.md#Index)
+- [Example.jl Documentation](index.md#Example.jl-Documentation-2)
 
 
-This package implements the branch and bound method for solving integer linear programs. It uses a custom tree structure, with nodes subtyping AbstractNode{T} from package AbstractTrees.jl, which defines a useful environment for working and visualizing tree structures. One of the benefits of AbstractTrees.jl, is the ability to print nice string representations of tree instances and the ability to export the trees to svg, latex and more formats.
+<a id='Package-idea'></a>
+
+<a id='Package-idea-1'></a>
+
+## Package idea
 
 
-ILPNode instance show representation for model
+<a id='ULBound-structs'></a>
+
+<a id='ULBound-structs-1'></a>
+
+## ULBound structs
+
+<a id='BBforILP.ULBoundNode' href='#BBforILP.ULBoundNode'>#</a>
+**`BBforILP.ULBoundNode`** &mdash; *Type*.
 
 
-```@example
 
-using JuMP, HiGHS, BBforILP
-
-model = Model();
-set_silent(model);
-
-@variable(model, x>=0, Int)
-@variable(model, y>=0, Int)
-
-# Define the constraints 
-@constraint(model, x+y<=5);
-@constraint(model, 10x+6y<=45);
-
-# Define the objective function
-@objective(model, Max, 5x+4y);
-
-undo = relax_integrality(model)
-set_optimizer(model, HiGHS.Optimizer);
-tree = ULBoundTree(model, HiGHS.Optimizer)
-BBforILP.solve!(tree)
-solution_value(tree)
-solution_args(tree)
-tree.root
+```julia
+ULBoundNode{T} <: AbstractNode{T}
 ```
 
+A problem instance struct to hold a node in ULBound tree. The struct is generic, so it is possible to  implement few methods to get your custom problem instance struct working.
 
-<a id='Possible-improvements'></a>
-
-<a id='Possible-improvements-1'></a>
-
-# Possible improvements
+<a id='BBforILP.ULBoundTree' href='#BBforILP.ULBoundTree'>#</a>
+**`BBforILP.ULBoundTree`** &mdash; *Type*.
 
 
-The tree structure is not using full potential of AbstractTrees. There could be implemented improvements such as more effective tree structure representation, implementing iterators, implementing the interface of abstract trees for usage with plot recepies to plot the trees into latex or svg and more.
+
+```julia
+ULBoundTree{T}
+```
+
+The tree structure holds some shared variables for [`ULBoundNode{T}`](index.md#BBforILP.ULBoundNode) for less verbose implementation.
+
+
+<a id='ULBound-functions'></a>
+
+<a id='ULBound-functions-1'></a>
+
+## ULBound functions
+
+<a id='BBforILP.solution_value-Tuple{ULBoundTree}' href='#BBforILP.solution_value-Tuple{ULBoundTree}'>#</a>
+**`BBforILP.solution_value`** &mdash; *Method*.
+
+
+
+solution_value(trunk::ULBoundTree)
+
+The method for retrieving the objective value from the tree structure.
+
+<a id='BBforILP.solution_args-Tuple{ULBoundTree}' href='#BBforILP.solution_args-Tuple{ULBoundTree}'>#</a>
+**`BBforILP.solution_args`** &mdash; *Method*.
+
+
+
+solution_args(trunk::ULBoundTree)
+
+The method for retrieving the arguments which produce the objective value [`solution_value(trunk::ULBoundTree)`](index.md#BBforILP.solution_value-Tuple{ULBoundTree}).
+
+<a id='BBforILP.solve!-Tuple{ULBoundTree}' href='#BBforILP.solve!-Tuple{ULBoundTree}'>#</a>
+**`BBforILP.solve!`** &mdash; *Method*.
+
+
+
+solve!(trunk::ULBoundTree)
+
+The method for calling the solver. The results can be later retrieved by [`solution_value(trunk::ULBoundTree)`](index.md#BBforILP.solution_value-Tuple{ULBoundTree})
+
+
+<a id='ULBound{:-Model}-struct-instance'></a>
+
+<a id='ULBound{:-Model}-struct-instance-1'></a>
+
+## ULBound{<: Model} struct instance
+
+<a id='BBforILP.solve!-Tuple{ULBoundNode{<:Model}}' href='#BBforILP.solve!-Tuple{ULBoundNode{<:Model}}'>#</a>
+**`BBforILP.solve!`** &mdash; *Method*.
+
+
+
+solve!(node::ULBoundNode{<: Model})
+
+```
+The method for calling the solver on the ULBoundNode{<: Model} instance.
+
+This function has to be implemented for each ULBound instance.
+```
+
+<a id='BBforILP.get_result-Tuple{ULBoundNode{<:Model}}' href='#BBforILP.get_result-Tuple{ULBoundNode{<:Model}}'>#</a>
+**`BBforILP.get_result`** &mdash; *Method*.
+
+
+
+get_result(node::ULBoundNode{<: Model})
+
+```
+A method for retrieving objective value from solved! ULBoundNode{<: Model} instance.
+
+This function has to be implemented for each ULBound instance.
+```
+
+<a id='BBforILP.get_arg_values-Tuple{ULBoundNode{<:Model}}' href='#BBforILP.get_arg_values-Tuple{ULBoundNode{<:Model}}'>#</a>
+**`BBforILP.get_arg_values`** &mdash; *Method*.
+
+
+
+get*arg*values(node::ULBoundNode{<: Model})
+
+```
+A method for retrieving argument resulting in objective value of ULBoundNode{<: Model} instance.
+This function has to be implemented for each ULBound instance.
+```
+
+<a id='BBforILP.expand!-Tuple{ULBoundNode{<:Model}}' href='#BBforILP.expand!-Tuple{ULBoundNode{<:Model}}'>#</a>
+**`BBforILP.expand!`** &mdash; *Method*.
+
+
+
+expand!(node::ULBoundNode{<: Model})
+
+A method for branching a node. This function has to ensure that !children |> isnothing and has to add children to its ULBoundNode{T}.children field and appending to ULBoundTree{T}.candidates.
+
+This function has to be implemented for each ULBound instance.
+
+<a id='BBforILP.is_unfeasible-Tuple{ULBoundNode{<:Model}}' href='#BBforILP.is_unfeasible-Tuple{ULBoundNode{<:Model}}'>#</a>
+**`BBforILP.is_unfeasible`** &mdash; *Method*.
+
+
+
+is_unfeasible(node::ULBoundNode{<: Model})
+
+A predicate if node is unfeasible and wont be further branching.
+
+This function has to be implemented for each ULBound instance.
+
+<a id='BBforILP.is_solved-Tuple{ULBoundNode{<:Model}}' href='#BBforILP.is_solved-Tuple{ULBoundNode{<:Model}}'>#</a>
+**`BBforILP.is_solved`** &mdash; *Method*.
+
+
+
+is_solved(node::ULBoundNode{<: Model})
+
+Predicate that return true, if node is solved and wont be further branching.
+
+This function has to be implemented for each ULBound instance.
+
+
+!!! warning "Missing docstring."
+    Missing docstring for `BBforILP.AbstractTrees.nodevalue(node::ULBoundNode{<: Model})`. Check Documenter's build log for details.
+
+
+
+<a id='Index'></a>
+
+<a id='Index-1'></a>
+
+## Index
+
+- [`BBforILP.ULBoundNode`](index.md#BBforILP.ULBoundNode)
+- [`BBforILP.ULBoundTree`](index.md#BBforILP.ULBoundTree)
+- [`BBforILP.expand!`](index.md#BBforILP.expand!-Tuple{ULBoundNode{<:Model}})
+- [`BBforILP.get_arg_values`](index.md#BBforILP.get_arg_values-Tuple{ULBoundNode{<:Model}})
+- [`BBforILP.get_result`](index.md#BBforILP.get_result-Tuple{ULBoundNode{<:Model}})
+- [`BBforILP.is_solved`](index.md#BBforILP.is_solved-Tuple{ULBoundNode{<:Model}})
+- [`BBforILP.is_unfeasible`](index.md#BBforILP.is_unfeasible-Tuple{ULBoundNode{<:Model}})
+- [`BBforILP.solution_args`](index.md#BBforILP.solution_args-Tuple{ULBoundTree})
+- [`BBforILP.solution_value`](index.md#BBforILP.solution_value-Tuple{ULBoundTree})
+- [`BBforILP.solve!`](index.md#BBforILP.solve!-Tuple{ULBoundNode{<:Model}})
+- [`BBforILP.solve!`](index.md#BBforILP.solve!-Tuple{ULBoundTree})
+
+
+<a id='Example.jl-Documentation-2'></a>
+
+# Example.jl Documentation
 
